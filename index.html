@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的课表</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="m-0">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const semesterStart = new Date("2026-03-09T00:00:00");
+    const bgImage = "";
+    const days = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
+    const periods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    const dayIndexMap = {
+      "周一": 2,
+      "周二": 3,
+      "周三": 4,
+      "周四": 5,
+      "周五": 6,
+      "周六": 7,
+      "周日": 8
+    };
+
+    const timeMap = {
+      1: { start: "08:20", end: "09:00" },
+      2: { start: "09:05", end: "09:45" },
+      3: { start: "09:55", end: "10:35" },
+      4: { start: "10:40", end: "11:20" },
+      5: { start: "11:25", end: "12:05" },
+      6: { start: "14:30", end: "15:10" },
+      7: { start: "15:15", end: "15:55" },
+      8: { start: "16:05", end: "16:45" },
+      9: { start: "16:50", end: "17:30" },
+      10: { start: "19:00", end: "19:40" },
+      11: { start: "19:45", end: "20:25" }
+    };
+
+    const courses = [
+      { name: "文献检索", day: "周一", start: 6, end: 7, weeks: [1, 2], location: "信息楼114", teacher: "李建华" },
+      { name: "文献检索", day: "周一", start: 6, end: 7, weeks: [3, 4, 5, 6], location: "机电楼316", teacher: "李建华" },
+      { name: "智能控制技术", day: "周一", start: 6, end: 7, weeks: [10, 11, 12, 13], location: "机电楼316", teacher: "潘晶" },
+      { name: "工业机器人技术", day: "周一", start: 8, end: 9, weeks: [1, 2, 3, 4, 5, 6, 7], location: "信息楼217", teacher: "林翠霞" },
+      { name: "语音信号处理实验", day: "周二", start: 3, end: 4, weeks: [10, 11, 12, 13], location: "机电楼315", teacher: "张晓亮" },
+      { name: "语音信号处理", day: "周二", start: 10, end: 11, weeks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], location: "信息楼418", teacher: "张晓亮" },
+      { name: "智能控制技术", day: "周三", start: 1, end: 2, weeks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], location: "信息楼314", teacher: "潘晶" },
+      { name: "机器人系统设计与开发", day: "周三", start: 3, end: 4, weeks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], location: "信息楼217", teacher: "李玲玲" },
+      { name: "工业机器人技术", day: "周三", start: 6, end: 7, weeks: [1, 2, 3, 4, 5, 6, 7], location: "信息楼217", teacher: "林翠霞" },
+      { name: "智能交互技术", day: "周三", start: 8, end: 9, weeks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], location: "信息楼216", teacher: "唐昭晖" },
+      { name: "智能交互技术实验", day: "周五", start: 3, end: 4, weeks: [10, 11, 12, 13], location: "机电楼315", teacher: "唐昭晖" },
+      { name: "Python程序设计", day: "周五", start: 6, end: 9, weeks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], location: "中5楼201", teacher: "林清华" },
+      { name: "工业机器人技术实验", day: "周六", start: 1, end: 4, weeks: [6, 7], location: "信息楼212", teacher: "林翠霞" },
+      { name: "体育（五）", day: "其他", start: null, end: null, weeks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16], location: "", teacher: "陈淑英" },
+      { name: "自动控制综合实验", day: "其他", start: null, end: null, weeks: [14], location: "", teacher: "" },
+      { name: "嵌入式系统课程设计", day: "其他", start: null, end: null, weeks: [1, 2], location: "", teacher: "" },
+      { name: "机器人系统设计与开发实验", day: "其他", start: null, end: null, weeks: [10, 11, 12, 13], location: "", teacher: "" }
+    ];
+
+    function getCurrentWeek() {
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var start = new Date(semesterStart.getFullYear(), semesterStart.getMonth(), semesterStart.getDate());
+      var diffDays = Math.floor((today.getTime() - start.getTime()) / 86400000);
+      if (diffDays < 0) return 1;
+      var current = Math.floor(diffDays / 7) + 1;
+      if (current > 16) return 16;
+      return current;
+    }
+
+    function getWeekRange(week) {
+      var start = new Date(semesterStart.getTime() + (week - 1) * 7 * 86400000);
+      var end = new Date(start.getTime() + 6 * 86400000);
+      return (start.getMonth() + 1) + "/" + start.getDate() + " - " + (end.getMonth() + 1) + "/" + end.getDate();
+    }
+
+    function getTodayName() {
+      var map = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      return map[new Date().getDay()];
+    }
+
+    function getColor(name) {
+      var colorMap = {
+        "文献检索": "bg-sky-100 border-sky-300 text-sky-900",
+        "智能控制技术": "bg-violet-100 border-violet-300 text-violet-900",
+        "工业机器人技术": "bg-emerald-100 border-emerald-300 text-emerald-900",
+        "语音信号处理": "bg-amber-100 border-amber-300 text-amber-900",
+        "语音信号处理实验": "bg-amber-200 border-amber-400 text-amber-950",
+        "机器人系统设计与开发": "bg-pink-100 border-pink-300 text-pink-900",
+        "智能交互技术": "bg-cyan-100 border-cyan-300 text-cyan-900",
+        "智能交互技术实验": "bg-cyan-200 border-cyan-400 text-cyan-950",
+        "Python程序设计": "bg-orange-100 border-orange-300 text-orange-900",
+        "工业机器人技术实验": "bg-emerald-200 border-emerald-400 text-emerald-950"
+      };
+      return colorMap[name] || "bg-white border-slate-300 text-slate-900";
+    }
+
+    function getCourseTimeText(course) {
+      return timeMap[course.start].start + "-" + timeMap[course.end].end;
+    }
+
+    function WeeklyScheduleApp() {
+      var initialWeek = getCurrentWeek();
+      var stateWeek = React.useState(initialWeek);
+      var week = stateWeek[0];
+      var setWeek = stateWeek[1];
+
+      var stateCourse = React.useState(null);
+      var selectedCourse = stateCourse[0];
+      var setSelectedCourse = stateCourse[1];
+
+      var todayName = getTodayName();
+      var weekRange = getWeekRange(week);
+
+      var weeklyCourses = courses.filter(function(course) {
+        return course.weeks.indexOf(week) >= 0;
+      });
+
+      var timetableCourses = weeklyCourses.filter(function(course) {
+        return course.day !== "其他";
+      });
+
+      var extraCourses = weeklyCourses.filter(function(course) {
+        return course.day === "其他";
+      });
+
+      var totalPeriods = timetableCourses.reduce(function(sum, course) {
+        return sum + (course.end - course.start + 1);
+      }, 0);
+
+      return (
+        <div
+          className="min-h-screen w-full bg-cover bg-center bg-no-repeat"
+          style={{ background: "linear-gradient(180deg, #fbcfe8 0%, #f9d5e5 35%, #fde7f3 100%)" }}
+        >
+          <div className="min-h-screen w-full px-2 pb-4 pt-3 md:px-4">
+            <div className="mx-auto w-full max-w-[96vw] md:max-w-[1100px] rounded-[32px] border border-white/70 bg-white/75 p-3 shadow-xl backdrop-blur-md md:p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <div>
+                  <div className="inline-flex rounded-full bg-pink-100 px-3 py-1 text-[11px] font-medium text-pink-700">课表</div>
+                  <h1 className="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">我的课表</h1>
+                  <p className="mt-1 text-sm text-slate-600">紫霄校区 · 第 {week} 周</p>
+                </div>
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/80 text-xl shadow-sm">🎀</div>
+              </div>
+
+              <div className="mb-2 rounded-3xl bg-pink-50/90 p-2 shadow-sm md:p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] text-pink-600">本周时间</div>
+                    <div className="mt-0.5 text-base font-bold text-slate-900">{weekRange}</div>
+                  </div>
+                  <button
+                    onClick={function() { setWeek(getCurrentWeek()); }}
+                    className="rounded-2xl bg-pink-500 px-4 py-2 text-sm font-bold text-white shadow-md ring-2 ring-pink-200"
+                  >
+                    当前周
+                  </button>
+                </div>
+                <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-2xl bg-white/85 p-1.5">
+                    <div className="text-[10px] text-slate-500">总节数</div>
+                    <div className="mt-0.5 text-base font-bold text-slate-900">{totalPeriods}</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/85 p-1.5">
+                    <div className="text-[10px] text-slate-500">今天</div>
+                    <div className="mt-0.5 text-base font-bold text-slate-900">{todayName}</div>
+                  </div>
+                  <div className="rounded-2xl bg-white/85 p-1.5">
+                    <div className="text-[10px] text-slate-500">其他安排</div>
+                    <div className="mt-0.5 text-base font-bold text-slate-900">{extraCourses.length}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mb-3 overflow-x-auto pb-1">
+                <div className="flex gap-2">
+                  {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].map(function(w) {
+                    return (
+                      <button
+                        key={w}
+                        onClick={function() { setWeek(w); }}
+                        className={
+                          "shrink-0 rounded-full px-4 py-2 text-sm font-medium " +
+                          (week === w ? "bg-pink-500 text-white shadow-md" : "bg-white/85 text-slate-700")
+                        }
+                      >
+                        {w}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="rounded-[28px] bg-white/78 p-2 shadow-sm md:p-3">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-base font-semibold text-slate-900">周课表</h2>
+                  <span className="rounded-full bg-pink-100 px-2 py-1 text-[11px] text-pink-700">整屏显示</span>
+                </div>
+
+                <div className="rounded-[24px] border border-pink-100 bg-white/85 p-1.5 md:p-2">
+                  <div
+                    className="grid relative"
+                    style={{
+                      gridTemplateColumns: "56px repeat(7, minmax(0, 1fr))",
+                      gridTemplateRows: "56px repeat(11, 88px)"
+                    }}
+                  >
+                    <div className="border-b border-r border-pink-100 bg-white text-center text-xs font-medium text-slate-500 flex items-center justify-center">
+                      节次
+                    </div>
+
+                    {days.map(function(day) {
+                      var isToday = day === todayName;
+                      return (
+                        <div
+                          key={day}
+                          className={
+                            "border-b border-r border-pink-100 text-center flex flex-col items-center justify-center " +
+                            (isToday ? "bg-pink-50" : "bg-white/80")
+                          }
+                          style={{ gridColumnStart: dayIndexMap[day], gridRowStart: 1 }}
+                        >
+                          <div className={"text-sm font-semibold leading-none " + (isToday ? "text-pink-600" : "text-slate-800")}>
+                            {day.replace("周", "")}
+                          </div>
+                          {isToday ? <div className="mt-1 text-[10px] text-pink-500">今天</div> : null}
+                        </div>
+                      );
+                    })}
+
+                    {periods.map(function(period) {
+                      return (
+                        <React.Fragment key={period}>
+                          <div
+                            className="border-b border-r border-pink-100 bg-white px-1 text-center flex flex-col items-center justify-center"
+                            style={{ gridColumnStart: 1, gridRowStart: period + 1 }}
+                          >
+                            <div className="text-sm font-semibold text-slate-800">{period}</div>
+                            <div className="mt-0.5 text-[10px] leading-3 text-slate-500">{timeMap[period].start}</div>
+                          </div>
+                          {days.map(function(day) {
+                            var isToday = day === todayName;
+                            return (
+                              <div
+                                key={day + "-bg-" + period}
+                                className={"border-b border-r border-pink-100 " + (isToday ? "bg-pink-50/60" : "bg-white/60")}
+                                style={{ gridColumnStart: dayIndexMap[day], gridRowStart: period + 1 }}
+                              ></div>
+                            );
+                          })}
+                        </React.Fragment>
+                      );
+                    })}
+
+                    {timetableCourses.map(function(course, idx) {
+                      if (!dayIndexMap[course.day]) return null;
+                      return (
+                        <button
+                          key={course.name + "-" + idx}
+                          onClick={function() { setSelectedCourse(course); }}
+                          className={"z-10 m-1 rounded-2xl border p-2 text-left shadow-sm overflow-hidden " + getColor(course.name)}
+                          style={{
+                            gridColumnStart: dayIndexMap[course.day],
+                            gridRowStart: course.start + 1,
+                            gridRowEnd: "span " + (course.end - course.start + 1)
+                          }}
+                        >
+                          <div className="text-sm font-bold leading-4">{course.name}</div>
+                          <div className="mt-1 text-[11px] leading-4 opacity-80">{course.start}-{course.end}节</div>
+                          <div className="mt-1 text-[11px] leading-4 opacity-75">{course.location}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {extraCourses.length ? (
+              <div className="mx-auto mt-3 w-full max-w-[96vw] md:max-w-[1100px] rounded-[32px] border border-white/70 bg-white/75 p-3 shadow-xl backdrop-blur-md md:p-5">
+                <h2 className="mb-3 text-2xl font-bold text-slate-900">其他安排</h2>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {extraCourses.map(function(course, idx) {
+                    return (
+                      <div key={course.name + "-extra-" + idx} className="rounded-[24px] border border-white/80 bg-white/70 p-4 shadow-sm">
+                        <div className="text-2xl font-bold text-slate-900">{course.name}</div>
+                        <div className="mt-3 text-lg text-slate-600">
+                          周次：{course.weeks[0]}{course.weeks.length > 1 ? "-" + course.weeks[course.weeks.length - 1] : ""}周
+                        </div>
+                        <div className="mt-2 text-lg text-slate-600">教师：{course.teacher || "待定"}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
+
+            {selectedCourse ? (
+              <div
+                className="fixed inset-0 z-50 flex items-end justify-center bg-black/35 p-3"
+                onClick={function() { setSelectedCourse(null); }}
+              >
+                <div
+                  className="w-full max-w-md rounded-t-[32px] bg-white p-5 shadow-2xl"
+                  onClick={function(e) { e.stopPropagation(); }}
+                >
+                  <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-slate-200"></div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="inline-flex rounded-full bg-pink-100 px-2 py-1 text-[11px] text-pink-700">课程详情</div>
+                      <h3 className="mt-2 text-xl font-bold text-slate-900">{selectedCourse.name}</h3>
+                      <p className="mt-1 text-sm text-slate-500">{selectedCourse.day}</p>
+                    </div>
+                    <button
+                      onClick={function() { setSelectedCourse(null); }}
+                      className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-700"
+                    >
+                      关闭
+                    </button>
+                  </div>
+                  <div className="mt-5 space-y-3 text-sm text-slate-700">
+                    <div className="rounded-2xl bg-pink-50 p-3">节次：第{selectedCourse.start}-{selectedCourse.end}节</div>
+                    <div className="rounded-2xl bg-pink-50 p-3">时间：{timeMap[selectedCourse.start].start}-{timeMap[selectedCourse.end].end}</div>
+                    <div className="rounded-2xl bg-pink-50 p-3">地点：{selectedCourse.location}</div>
+                    <div className="rounded-2xl bg-pink-50 p-3">教师：{selectedCourse.teacher}</div>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<WeeklyScheduleApp />);
+  </script>
+</body>
+</html>
